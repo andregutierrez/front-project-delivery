@@ -34,7 +34,7 @@ const ENV_LABEL: Record<string, string> = { FeelsThePain: 'Sente a dor', Decides
 
 // ─────────────────────────── tipos confirmados ───────────────────────────
 interface Stake { key: string; nome: string; env: string; via: 'human' | 'ai'; detalhe?: string }
-interface Entr { key: string; code: string; participante: string; estado: string; data: string; via: 'human' | 'ai' }
+interface Entr extends Record<string, unknown> { key: string; code: string; participante: string; estado: string; data: string; via: 'human' | 'ai' }
 interface Step { key: string; desc: string; ator: string; atrito: boolean; via: 'human' | 'ai' }
 interface Mat { key: string; origem: string; conteudo: string; conf: string; via: 'human' | 'ai' }
 interface Prem { key: string; code: string; statement: string; conf: string; via: 'human' | 'ai' }
@@ -43,9 +43,9 @@ interface Lac { key: string; code: string; desc: string; via: 'human' | 'ai' }
 // ─────────────────────────── controladores AI-first ───────────────────────
 const stakeholders = useColecaoIA<Stake>({
   fromProposta: p => ({ key: p.id, nome: p.title, env: p.badge ?? 'Opera', via: 'ai', detalhe: p.sub }),
-  fromForm: r => ({ key: uid(), nome: r.nome, env: r.env, via: 'human', detalhe: r.detalhe }),
+  fromForm: r => ({ key: uid(), nome: r['nome'] ?? '', env: r['env'] ?? '', via: 'human', detalhe: r['detalhe'] }),
   ask: t => ({ id: uid(), title: t, badge: /decid/i.test(t) ? 'Decide' : 'Opera', badgeTone: 'info', meta: 'do chat · confiança média' }),
-  onAdd: (_i, r) => dossie.value && dossiesStore.adicionarStakeholder(dossie.value.key, r.nome, ENV_ENUM[r.env] ?? 'Operates'),
+  onAdd: (_i, r) => dossie.value && dossiesStore.adicionarStakeholder(dossie.value.key, r['nome'] ?? '', ENV_ENUM[r['env'] ?? ''] ?? 'Operates'),
   // TODO accept → comando AddStakeholderFromProposal
 })
 const stakeFields: ColecaoField[] = [
@@ -55,9 +55,9 @@ const stakeFields: ColecaoField[] = [
 
 const entrevistas = useColecaoIA<Entr>({
   fromProposta: p => ({ key: p.id, code: '—', participante: p.title, estado: p.badge ?? 'Sugerida', data: '—', via: 'ai' }),
-  fromForm: r => ({ key: uid(), code: '—', participante: r.participante, estado: 'Capturada', data: r.data || '—', via: 'human' }),
+  fromForm: r => ({ key: uid(), code: '—', participante: r['participante'] ?? '', estado: 'Capturada', data: r['data'] || '—', via: 'human' }),
   ask: t => ({ id: uid(), title: t, badge: 'Sugerida', badgeTone: 'ai', meta: 'do chat' }),
-  onAdd: (_i, r) => dossie.value && entrevistasStore.registrar({ dossierKey: dossie.value.key, dossierCode: dossie.value.code, dossierTitle: dossie.value.title, participantProfileDescription: r.participante, channel: r.canal || null, interviewDate: r.data }),
+  onAdd: (_i, r) => dossie.value && entrevistasStore.registrar({ dossierKey: dossie.value.key, dossierCode: dossie.value.code, dossierTitle: dossie.value.title, participantProfileDescription: r['participante'] ?? '', channel: r['canal'] || null, interviewDate: r['data'] ?? '' }),
 })
 const entrFields: ColecaoField[] = [
   { key: 'participante', label: 'Perfil do entrevistado', placeholder: 'Ex.: PO de squad maduro', required: true },
@@ -74,7 +74,7 @@ const entrCols: Column<Entr>[] = [
 
 const jornada = useColecaoIA<Step>({
   fromProposta: p => ({ key: p.id, desc: p.title, ator: p.sub ?? '—', atrito: p.badge === 'Com atrito', via: 'ai' }),
-  fromForm: r => ({ key: uid(), desc: r.desc, ator: r.ator || '—', atrito: r.atrito === 'Sim', via: 'human' }),
+  fromForm: r => ({ key: uid(), desc: r['desc'] ?? '', ator: r['ator'] || '—', atrito: r['atrito'] === 'Sim', via: 'human' }),
   ask: t => ({ id: uid(), title: t, badge: /atrito|falh/i.test(t) ? 'Com atrito' : 'Sem atrito', badgeTone: 'warning', sub: '—', meta: 'do chat' }),
 })
 const jornadaFields: ColecaoField[] = [
@@ -89,7 +89,7 @@ const jornadaEvents = computed<TimelineEvent[]>(() => jornada.confirmados.value.
 
 const material = useColecaoIA<Mat>({
   fromProposta: p => ({ key: p.id, origem: p.title, conteudo: p.sub ?? '', conf: p.badge ?? 'Média', via: 'ai' }),
-  fromForm: r => ({ key: uid(), origem: r.origem, conteudo: r.conteudo, conf: r.conf || 'Média', via: 'human' }),
+  fromForm: r => ({ key: uid(), origem: r['origem'] ?? '', conteudo: r['conteudo'] ?? '', conf: r['conf'] || 'Média', via: 'human' }),
   ask: t => ({ id: uid(), title: t, badge: 'Média', badgeTone: 'info', meta: 'do chat' }),
 })
 const matFields: ColecaoField[] = [
@@ -100,7 +100,7 @@ const matFields: ColecaoField[] = [
 
 const premissas = useColecaoIA<Prem>({
   fromProposta: p => ({ key: p.id, code: 'PF-?', statement: p.title, conf: p.badge ?? 'Baixa', via: 'ai' }),
-  fromForm: r => ({ key: uid(), code: 'PF-?', statement: r.statement, conf: r.conf || 'Baixa', via: 'human' }),
+  fromForm: r => ({ key: uid(), code: 'PF-?', statement: r['statement'] ?? '', conf: r['conf'] || 'Baixa', via: 'human' }),
   ask: t => ({ id: uid(), title: t, badge: 'Baixa', badgeTone: 'warning', meta: 'do chat' }),
 })
 const premFields: ColecaoField[] = [
@@ -110,7 +110,7 @@ const premFields: ColecaoField[] = [
 
 const lacunas = useColecaoIA<Lac>({
   fromProposta: p => ({ key: p.id, code: 'GAP-?', desc: p.title, via: 'ai' }),
-  fromForm: r => ({ key: uid(), code: 'GAP-?', desc: r.desc, via: 'human' }),
+  fromForm: r => ({ key: uid(), code: 'GAP-?', desc: r['desc'] ?? '', via: 'human' }),
   ask: t => ({ id: uid(), title: t, meta: 'do chat' }),
 })
 const lacFields: ColecaoField[] = [{ key: 'desc', label: 'Pergunta em aberto', type: 'textarea', required: true }]

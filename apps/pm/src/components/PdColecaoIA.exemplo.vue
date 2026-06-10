@@ -36,7 +36,9 @@ function aceitar(p: ColecaoProposta) {
 function descartar(p: ColecaoProposta) { pendentes.value = pendentes.value.filter(x => x.id !== p.id) }
 function aceitarTodas() { [...pendentes.value].forEach(aceitar) }
 function adicionarManual(rec: Record<string, string>) {
-  confirmados.value.push({ key: crypto.randomUUID(), nome: rec.nome, envolvimento: rec.envolvimento, tone: TONE[rec.envolvimento] ?? 'neutral', via: 'human' })
+  const nome = rec['nome'] ?? ''
+  const envolvimento = rec['envolvimento'] ?? ''
+  confirmados.value.push({ key: crypto.randomUUID(), nome, envolvimento, tone: TONE[envolvimento] ?? 'neutral', via: 'human' })
 }
 // → aqui você chama o agente; quando ele responder, faça msgs.push + pendentes.push(proposta)
 function perguntarIA(texto: string) {
