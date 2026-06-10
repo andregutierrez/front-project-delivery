@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   CorePanel, CoreListRow, CoreStack, CoreCluster, CoreText, CoreBadge, CoreSegmented, useToast,
@@ -14,6 +14,11 @@ import { useTemaStore } from '@/store/tema'
 const router = useRouter()
 const toast = useToast()
 const tema = useTemaStore()
+
+onMounted(async () => {
+  await tema.carregarTemas()
+  if (tema.apiOnline === false) toast.info('API offline — exibindo dados do seed.')
+})
 
 const busca = ref('')
 const filtro = ref('')

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   CorePipelineStrip, CorePanel, CoreListRow, CoreStack, CoreCluster, CoreText, CoreBadge,
-  CoreButton, type PipelineStage,
+  CoreButton, useToast, type PipelineStage,
 } from '@andregutierrez/core-ui'
 import PdPage from '@/components/PdPage.vue'
 import PdPageHeader from '@/components/PdPageHeader.vue'
@@ -18,9 +18,15 @@ import { estadoTone, origemTone } from '@/labels'
 import type { SinalEstado } from '@/types'
 
 const router = useRouter()
+const toast = useToast()
 const sinais = useSinaisStore()
 const rodada = useRodadaStore()
 const col = useColecao('sinais')
+
+onMounted(async () => {
+  await sinais.carregar()
+  if (sinais.apiOnline === false) toast.info('API offline — exibindo dados do seed.')
+})
 
 const ESTAGIOS: { key: SinalEstado; label: string }[] = [
   { key: 'candidato', label: 'Candidatos' },

@@ -9,6 +9,8 @@ export interface EvidenciaTrecho { f: string; t: string }
 export interface Recomendacao { a: SinalEstado | string; m: string }
 
 export interface Sinal {
+  /** Chave técnica da API (quando o sinal veio do backend). Ausente no seed. */
+  key?: string
   code: string
   t: string
   dor: string

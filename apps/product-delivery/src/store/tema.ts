@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { state, persist } from './state'
 import { useSinaisStore } from './sinais'
 import { useIniciativasStore } from './iniciativas'
+import { listDossiers } from '@/api/demands'
 import type { Decisao } from '@/types'
 
 export const useTemaStore = defineStore('tema', () => {
@@ -27,6 +28,21 @@ export const useTemaStore = defineStore('tema', () => {
   const temas = computed(() => state.temas)
   const rotaCurta = computed(() => state.rotaCurta)
   const decisao = computed(() => state.decisao)
+
+  // null = não tentou · true = lista veio da API · false = modo offline (seed)
+  const apiOnline = ref<boolean | null>(null)
+
+  // Carrega a lista de temas (context-dossiers) da API; em falha mantém o seed.
+  async function carregarTemas(): Promise<void> {
+    try {
+      const vivos = await listDossiers()
+      if (vivos.length) state.temas = vivos
+      apiOnline.value = true
+      persist()
+    } catch {
+      apiOnline.value = false
+    }
+  }
 
   // badges das sub-etapas (! na Qualitativa até aprovar roteiro; 1 no Competitivo até aceitar)
   function subBadge(id: string): string {
@@ -126,7 +142,7 @@ export const useTemaStore = defineStore('tema', () => {
   return {
     stk, premissas, lacunas, materiais, imersaoOk, roteiro, entrevistas, saturacao,
     satConf, pquant, datasets, dimConf, conc, relComp, hips, probText, sinteseOk,
-    temas, rotaCurta, decisao, espinha,
+    temas, rotaCurta, decisao, espinha, apiOnline, carregarTemas,
     subBadge, confirmarImersao, aprovarRoteiro, codificarEntrevista, confirmarSaturacao,
     marcarColetado, confirmarDimensionamento, aceitarRelComp, removerConcorrente,
     setProbText, confirmarSintese, tornarAlvo, removerStakeholder,
