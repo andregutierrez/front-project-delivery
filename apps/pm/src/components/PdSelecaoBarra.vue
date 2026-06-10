@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import InputText from 'primevue/inputtext'
 import {
   CoreCluster,
   CoreStack,
@@ -8,6 +7,7 @@ import {
   CoreBadge,
   CoreButton,
   CoreCallout,
+  CoreInput,
 } from '@andregutierrez/core-ui'
 import { useDossiesStore } from '@/stores/dossies'
 import { useToast } from 'primevue/usetoast'
@@ -32,10 +32,10 @@ const promotedSinais = computed(() => props.sinais.filter(s => s.state === 'Prom
 const hasNonPromoted = computed(() => props.sinais.some(s => s.state !== 'Promoted'))
 
 const podeCriarSingle = computed(
-  () => isSingle.value && titulo.value.trim().length > 0 && sinal.value?.state === 'Promoted' && !criando.value
+  () => isSingle.value && titulo.value.trim().length > 0 && sinal.value?.state === 'Promoted' && !criando.value,
 )
 const podeCriarMulti = computed(
-  () => !isSingle.value && promotedSinais.value.length > 0 && !criando.value
+  () => !isSingle.value && promotedSinais.value.length > 0 && !criando.value,
 )
 
 async function criar() {
@@ -86,44 +86,18 @@ async function criar() {
   emit('limpar')
   router.push('/dossies')
 }
-
-const barraStyle = {
-  position: 'fixed' as const,
-  bottom: 0,
-  left: 0,
-  right: 0,
-  zIndex: 50,
-  padding: '12px 24px',
-  background: 'var(--core-paper, #ffffff)',
-  borderTop: '1px solid var(--core-border, #e5e7eb)',
-  boxShadow: '0 -4px 24px rgba(0,0,0,.08)',
-}
-
-const inputStyle = {
-  flex: '1',
-  minWidth: '200px',
-  maxWidth: '400px',
-  padding: '6px 10px',
-  fontSize: '13px',
-  border: '1px solid var(--core-border, #e5e7eb)',
-  borderRadius: '6px',
-  background: 'var(--core-paper-2, #f9fafb)',
-  color: 'var(--core-text, #111827)',
-  fontFamily: 'inherit',
-  outline: 'none',
-}
 </script>
 
 <template>
   <Teleport to="body">
     <Transition name="slide-up">
-      <div v-if="sinais.length > 0" :style="barraStyle">
+      <div v-if="sinais.length > 0" class="barra">
         <CoreStack gap="xs">
           <!-- aviso: sinais não-promovidos ignorados no lote -->
-          <CoreCallout v-if="isSingle && sinal?.state !== 'Promoted'" tone="warning" icon="AlertTriangle">
+          <CoreCallout v-if="isSingle && sinal?.state !== 'Promoted'" tone="warning" icon="TriangleAlert">
             O sinal {{ sinal?.code }} está no estado {{ sinal?.state }}. Apenas sinais no estado Promoted podem gerar dossiê.
           </CoreCallout>
-          <CoreCallout v-else-if="!isSingle && hasNonPromoted" tone="warning" icon="AlertTriangle">
+          <CoreCallout v-else-if="!isSingle && hasNonPromoted" tone="warning" icon="TriangleAlert">
             {{ sinais.length - promotedSinais.length }} sinal{{ sinais.length - promotedSinais.length !== 1 ? 'is' : '' }} não está{{ sinais.length - promotedSinais.length !== 1 ? 'ão' : '' }} no estado Promoted e será{{ sinais.length - promotedSinais.length !== 1 ? 'ão' : '' }} ignorado{{ sinais.length - promotedSinais.length !== 1 ? 's' : '' }}.
           </CoreCallout>
 
@@ -134,13 +108,9 @@ const inputStyle = {
             </CoreCluster>
 
             <!-- modo single: campo de título manual -->
-            <InputText
-              v-if="isSingle"
-              v-model="titulo"
-              placeholder="Nome do dossiê…"
-              :pt="{ root: { style: inputStyle } }"
-              @keydown.enter="criar"
-            />
+            <span v-if="isSingle" class="barra-input">
+              <CoreInput v-model="titulo" placeholder="Nome do dossiê…" @enter="criar" />
+            </span>
 
             <!-- modo multi: título gerado automaticamente do sinal -->
             <CoreText v-else variant="caption" tone="subtle">
@@ -151,18 +121,13 @@ const inputStyle = {
               variant="primary"
               icon-right="ArrowRight"
               :disabled="isSingle ? !podeCriarSingle : !podeCriarMulti"
+              :loading="criando"
               @click="criar"
             >
-              {{ criando
-                ? 'Criando…'
-                : isSingle
-                  ? 'Criar dossiê'
-                  : `Criar ${promotedSinais.length} dossiê${promotedSinais.length !== 1 ? 's' : ''}` }}
+              {{ isSingle ? 'Criar dossiê' : `Criar ${promotedSinais.length} dossiê${promotedSinais.length !== 1 ? 's' : ''}` }}
             </CoreButton>
 
-            <CoreButton variant="secondary" @click="emit('limpar')">
-              Limpar
-            </CoreButton>
+            <CoreButton variant="secondary" @click="emit('limpar')">Limpar</CoreButton>
           </CoreCluster>
         </CoreStack>
       </div>
@@ -171,6 +136,22 @@ const inputStyle = {
 </template>
 
 <style scoped>
+.barra {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--core-z-sticky, 200);
+  padding: 12px 24px;
+  background: var(--core-surface);
+  border-top: 1px solid var(--core-line);
+  box-shadow: 0 -4px 24px rgba(26, 23, 20, 0.08);
+}
+.barra-input {
+  flex: 1;
+  min-width: 200px;
+  max-width: 400px;
+}
 .slide-up-enter-active,
 .slide-up-leave-active {
   transition: transform 0.25s ease, opacity 0.25s ease;
