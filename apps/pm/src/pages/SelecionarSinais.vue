@@ -6,14 +6,15 @@ import {
   CoreSection,
   CoreStack,
   CoreCluster,
+  CorePanel,
+  CorePipelineStrip,
   CoreSegmented,
   CoreText,
   CoreBadge,
   CoreScrollArea,
   CoreEmpty,
 } from '@andregutierrez/core-ui'
-import PdPanel from '@/components/PdPanel.vue'
-import PdPipelineStrip, { type PipelineStage } from '@/components/PdPipelineStrip.vue'
+import type { PipelineStage } from '@andregutierrez/core-ui'
 import PdSinalRow from '@/components/PdSinalRow.vue'
 import PdSelecaoBarra from '@/components/PdSelecaoBarra.vue'
 import PdDetalhesSinal from '@/components/PdDetalhesSinal.vue'
@@ -100,7 +101,7 @@ onMounted(() => sinaisStore.carregar())
     <CoreSection padding="sm">
       <CoreStack gap="md">
         <!-- Funil de sinais (clique para filtrar por estado) -->
-        <PdPipelineStrip
+        <CorePipelineStrip
           :stages="pipelineStages"
           :active="filtroState"
           aria-label="Funil de sinais"
@@ -114,7 +115,7 @@ onMounted(() => sinaisStore.carregar())
         </CoreCluster>
 
         <!-- Lista -->
-        <PdPanel icon="Filter" title="Sinais" :count="sinaisFiltrados.length" padding="none">
+        <CorePanel icon="Filter" title="Sinais" :count="sinaisFiltrados.length" padding="none">
           <template #actions>
             <CoreText v-if="sinaisSelecionados.length > 0" variant="caption" tone="brand" weight="medium">
               {{ sinaisSelecionados.length }} selecionado{{ sinaisSelecionados.length !== 1 ? 's' : '' }}
@@ -137,7 +138,7 @@ onMounted(() => sinaisStore.carregar())
               />
             </CoreStack>
           </CoreScrollArea>
-        </PdPanel>
+        </CorePanel>
       </CoreStack>
     </CoreSection>
   </CoreContainer>

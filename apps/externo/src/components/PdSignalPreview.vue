@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import {
+  CorePanel,
   CoreStack,
   CoreCluster,
   CoreText,
   CoreBadge,
   CoreDivider,
 } from '@andregutierrez/core-ui'
-import PdPanel from '@/components/PdPanel.vue'
 import type { SinalColetado } from '@/types/domain'
 
 defineProps<{

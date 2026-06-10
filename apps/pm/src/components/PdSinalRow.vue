@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import {
+  CoreListRow,
   CoreStack,
   CoreCluster,
   CoreText,
   CoreBadge,
   CoreCheckbox,
 } from '@andregutierrez/core-ui'
-import PdListRow from '@/components/PdListRow.vue'
 import type { SinalPm } from '@/types/domain'
 import { relativeTime } from '@/utils/relativeTime'
 import { SOURCE_TONE, SOURCE_LABEL, STATE_TONE, STATE_LABEL } from '@/types/sinalLabels'
@@ -20,7 +20,7 @@ defineEmits<{ toggle: []; abrir: [] }>()
 </script>
 
 <template>
-  <PdListRow clickable flat :active="selecionado" @click="$emit('abrir')">
+  <CoreListRow clickable flat :active="selecionado" @click="$emit('abrir')">
     <template #start>
       <CoreCheckbox
         :model-value="selecionado"
@@ -41,5 +41,5 @@ defineEmits<{ toggle: []; abrir: [] }>()
       <CoreText variant="body" weight="medium" as="span">{{ sinal.title }}</CoreText>
       <CoreText variant="caption" tone="subtle" as="span">{{ relativeTime(sinal.createdAt) }}</CoreText>
     </CoreStack>
-  </PdListRow>
+  </CoreListRow>
 </template>
