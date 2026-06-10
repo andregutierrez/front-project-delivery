@@ -9,6 +9,12 @@ export default defineConfig({
       { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
     ],
   },
+  // O core é consumido como source (workspace), não como lib pré-buildada.
+  // Excluir do optimizeDeps garante que o Vite processe os .vue do core
+  // direto da fonte (HMR ao vivo) e nunca sirva uma versão antiga em cache.
+  optimizeDeps: {
+    exclude: ['@andregutierrez/core-ui', '@andregutierrez/core-tokens', '@andregutierrez/core-api-client'],
+  },
   server: {
     port: 5201,
     open: false,

@@ -1,0 +1,265 @@
+/* =====================================================================
+   CORE — Design Tokens (portados 1:1 de handoff/.../tokens.css)
+   Premium ERP visual language. Warm, focused, dense, AI-native.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* ===== Color: Foundation ===== */
+  --core-ink: #1A1714;
+  --core-ink-2: #3A332D;
+  --core-ink-3: #6B635B;
+  --core-ink-4: #A09890;
+  --core-ink-5: #C6BFB7;
+  --core-line: #E5E0D8;
+  --core-line-2: #EFEBE4;
+  --core-line-3: #F6F2EB;
+  --core-paper: #FAF7F1;
+  --core-paper-2: #F3EFE7;
+  --core-surface: #FFFFFF;
+  --core-surface-raised: #FFFFFF;
+  --core-row-hover: #F6F2EB;
+
+  /* ===== Color: Brand ===== */
+  --core-50:  #FFF1E8;
+  --core-100: #FFD9BF;
+  --core-200: #FFB58C;
+  --core-300: #FF8C55;
+  --core-400: #F26A2B;
+  --core-500: #EA5520;
+  --core-600: #C7400F;
+  --core-700: #9C2F08;
+  --core-800: #6E2106;
+  --core-900: #3F1303;
+
+  /* ===== Color: AI ===== */
+  --core-ai-50:  #F1EFFF;
+  --core-ai-100: #E0DCFF;
+  --core-ai-200: #C7C0FF;
+  --core-ai-300: #9D93FF;
+  --core-ai-400: #7A6DEC;
+  --core-ai-500: #5B5BD6;
+  --core-ai-600: #4747B8;
+  --core-ai-700: #353590;
+  --core-ai-800: #232366;
+  --core-ai-iridescent: linear-gradient(135deg, #5B5BD6 0%, #9D93FF 35%, #FF8C55 70%, #EA5520 100%);
+  --core-ai-iridescent-soft: linear-gradient(135deg, #E0DCFF 0%, #FFD9BF 100%);
+
+  /* ===== Color: Semantic ===== */
+  --core-success-50:  #E6F4EC;
+  --core-success-500: #1F8A4C;
+  --core-success-700: #15622F;
+  --core-warning-50:  #FBF1DC;
+  --core-warning-500: #B48414;
+  --core-warning-700: #7E5C09;
+  --core-danger-50:   #FBE8E4;
+  --core-danger-500:  #C0392B;
+  --core-danger-700:  #87231A;
+  --core-info-50:     #E8F0FB;
+  --core-info-500:    #2F6FCC;
+  --core-info-700:    #1F4F95;
+
+  /* ===== Color: Capacity (alias semânticos para barras de capacidade) ===== */
+  --core-capacity-info:        var(--core-info-500);
+  --core-capacity-info-soft:   var(--core-info-50);
+  --core-capacity-ok:          var(--core-success-500);
+  --core-capacity-ok-soft:     var(--core-success-50);
+  --core-capacity-warn:        var(--core-warning-500);
+  --core-capacity-warn-soft:   var(--core-warning-50);
+  --core-capacity-danger:      var(--core-danger-500);
+  --core-capacity-danger-soft: var(--core-danger-50);
+
+  /* ===== Color: AI tint (fundo de blocos inline com proposta da IA) ===== */
+  --core-ai-tint: #F5F4FE;
+
+  /* ===== Typography ===== */
+  --core-font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --core-font-mono: "Geist Mono", ui-monospace, "SF Mono", "Menlo", monospace;
+  --core-font-display: "Geist", -apple-system, sans-serif;
+
+  --core-text-2xs: 10.5px;
+  --core-text-xs:  11.5px;
+  --core-text-sm:  12.5px;
+  --core-text-base: 13.5px;
+  --core-text-md:  14.5px;
+  --core-text-lg:  17px;
+  --core-text-xl:  20px;
+  --core-text-2xl: 26px;
+  --core-text-3xl: 34px;
+  --core-text-4xl: 48px;
+  --core-text-5xl: 64px;
+
+  --core-leading-tight: 1.15;
+  --core-leading-snug: 1.35;
+  --core-leading-normal: 1.5;
+  --core-leading-relaxed: 1.65;
+
+  --core-tracking-tighter: -0.025em;
+  --core-tracking-tight: -0.012em;
+  --core-tracking-normal: 0;
+  --core-tracking-wide: 0.04em;
+  --core-tracking-wider: 0.08em;
+  --core-tracking-widest: 0.14em;
+
+  --core-weight-regular: 400;
+  --core-weight-medium: 500;
+  --core-weight-semibold: 600;
+  --core-weight-bold: 700;
+  --core-weight-extra: 800;
+
+  /* ===== Spacing (4px base) ===== */
+  --core-space-0: 0;
+  --core-space-1: 2px;
+  --core-space-2: 4px;
+  --core-space-3: 6px;
+  --core-space-4: 8px;
+  --core-space-5: 10px;
+  --core-space-6: 12px;
+  --core-space-7: 14px;
+  --core-space-8: 16px;
+  --core-space-10: 20px;
+  --core-space-12: 24px;
+  --core-space-16: 32px;
+  --core-space-20: 40px;
+  --core-space-24: 48px;
+  --core-space-32: 64px;
+  --core-space-40: 80px;
+
+  /* ===== Radius ===== */
+  --core-radius-xs: 3px;
+  --core-radius-sm: 5px;
+  --core-radius-md: 7px;
+  --core-radius-lg: 10px;
+  --core-radius-xl: 14px;
+  --core-radius-2xl: 20px;
+  --core-radius-full: 999px;
+
+  /* ===== Shadows ===== */
+  --core-shadow-xs: 0 1px 0 rgba(26, 23, 20, 0.04);
+  --core-shadow-sm: 0 1px 2px rgba(26, 23, 20, 0.05), 0 1px 1px rgba(26, 23, 20, 0.03);
+  --core-shadow-md: 0 4px 8px rgba(26, 23, 20, 0.06), 0 1px 2px rgba(26, 23, 20, 0.04);
+  --core-shadow-lg: 0 12px 24px rgba(26, 23, 20, 0.08), 0 4px 8px rgba(26, 23, 20, 0.04);
+  --core-shadow-xl: 0 24px 48px rgba(26, 23, 20, 0.12), 0 8px 16px rgba(26, 23, 20, 0.06);
+  --core-shadow-2xl: 0 40px 80px rgba(26, 23, 20, 0.18);
+  --core-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --core-glow-brand: 0 0 0 3px rgba(234, 85, 32, 0.18);
+  --core-glow-ai: 0 0 0 3px rgba(91, 91, 214, 0.22);
+  --core-glow-danger: 0 0 0 3px rgba(192, 57, 43, 0.2);
+
+  --core-shadow-row-drag: 0 4px 16px rgba(26, 23, 20, 0.12);
+
+  /* ===== Motion ===== */
+  --core-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --core-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --core-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --core-dur-fast: 120ms;
+  --core-dur-base: 200ms;
+  --core-dur-slow: 380ms;
+
+  /* ===== Density ===== */
+  --core-density-row-h: 38px;
+  --core-density-pad-x: 14px;
+  --core-density-pad-y: 10px;
+  --core-density-control-h: 34px;
+  --core-density-control-pad: 12px;
+
+  /* ===== Z-index ===== */
+  --core-z-base: 1;
+  --core-z-raised: 10;
+  --core-z-dropdown: 100;
+  --core-z-sticky: 200;
+  --core-z-overlay: 400;
+  --core-z-modal: 500;
+  --core-z-toast: 600;
+  --core-z-tooltip: 700;
+}
+
+/* ===== Density modes ===== */
+[data-density="compact"] {
+  --core-density-row-h: 30px;
+  --core-density-pad-x: 10px;
+  --core-density-pad-y: 6px;
+  --core-density-control-h: 28px;
+  --core-density-control-pad: 10px;
+  --core-text-base: 12.5px;
+  --core-text-sm: 11.5px;
+}
+[data-density="comfortable"] {
+  --core-density-row-h: 48px;
+  --core-density-pad-x: 18px;
+  --core-density-pad-y: 14px;
+  --core-density-control-h: 40px;
+  --core-density-control-pad: 16px;
+  --core-text-base: 14.5px;
+  --core-text-sm: 13px;
+}
+
+/* ===== Dark mode ===== */
+[data-theme="dark"] {
+  --core-ink: #F4EFE6;
+  --core-ink-2: #D4CDC0;
+  --core-ink-3: #9C948A;
+  --core-ink-4: #6B635B;
+  --core-ink-5: #3A332D;
+  --core-line: #2D2722;
+  --core-line-2: #221E1A;
+  --core-line-3: #1A1714;
+  --core-paper: #14110E;
+  --core-paper-2: #1A1714;
+  --core-surface: #1F1B17;
+  --core-surface-raised: #28231D;
+  --core-row-hover: #221E1A;
+
+  --core-500: #FF7340;
+  --core-600: #EA5520;
+  --core-50: #2A1B10;
+  --core-100: #3A2515;
+
+  --core-ai-500: #8A82FF;
+  --core-ai-50: #1F1D33;
+  --core-ai-100: #2B2848;
+  --core-ai-tint: #1A1833;
+
+  --core-success-50: #142A1F;
+  --core-success-500: #4FB47A;
+  --core-warning-50: #2B2114;
+  --core-warning-500: #E0A93F;
+  --core-danger-50: #2C1614;
+  --core-danger-500: #E66B5E;
+  --core-info-50: #14223D;
+  --core-info-500: #6FA0E8;
+
+  --core-shadow-xs: 0 1px 0 rgba(0, 0, 0, 0.3);
+  --core-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.3);
+  --core-shadow-md: 0 4px 8px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --core-shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.55), 0 4px 8px rgba(0, 0, 0, 0.3);
+  --core-shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.7), 0 8px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* ===== Base styles ===== */
+* { box-sizing: border-box; }
+html { font-feature-settings: "ss01", "cv11", "cv05"; }
+body {
+  margin: 0; padding: 0;
+  font-family: var(--core-font-sans);
+  font-size: var(--core-text-base);
+  line-height: var(--core-leading-normal);
+  color: var(--core-ink);
+  background: var(--core-paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--core-500);
+  outline-offset: 2px;
+  border-radius: var(--core-radius-sm);
+}
+
+/* Scrollbar discreta */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--core-line); border-radius: 5px; border: 2px solid var(--core-paper); }
+::-webkit-scrollbar-thumb:hover { background: var(--core-ink-5); }

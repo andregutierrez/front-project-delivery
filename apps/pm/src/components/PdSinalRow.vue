@@ -6,6 +6,7 @@ import {
   CoreText,
   CoreBadge,
   CoreCheckbox,
+  CoreIcon,
 } from '@andregutierrez/core-ui'
 import type { SinalPm } from '@/types/domain'
 import { relativeTime } from '@/utils/relativeTime'
@@ -41,5 +42,8 @@ defineEmits<{ toggle: []; abrir: [] }>()
       <CoreText variant="body" weight="medium" as="span">{{ sinal.title }}</CoreText>
       <CoreText variant="caption" tone="subtle" as="span">{{ relativeTime(sinal.createdAt) }}</CoreText>
     </CoreStack>
+    <template #end>
+      <CoreIcon name="ChevronRight" :size="16" color="var(--core-ink-3)" />
+    </template>
   </CoreListRow>
 </template>

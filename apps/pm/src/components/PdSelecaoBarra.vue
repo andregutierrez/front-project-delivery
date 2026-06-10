@@ -2,11 +2,8 @@
 import { ref, computed } from 'vue'
 import {
   CoreCluster,
-  CoreStack,
-  CoreText,
   CoreBadge,
   CoreButton,
-  CoreCallout,
   CoreInput,
 } from '@andregutierrez/core-ui'
 import { useDossiesStore } from '@/stores/dossies'
@@ -28,19 +25,16 @@ const router = useRouter()
 
 const isSingle = computed(() => props.sinais.length === 1)
 const sinal = computed(() => props.sinais[0] ?? null)
-const promotedSinais = computed(() => props.sinais.filter(s => s.state === 'Promoted'))
-const hasNonPromoted = computed(() => props.sinais.some(s => s.state !== 'Promoted'))
 
-const podeCriarSingle = computed(
-  () => isSingle.value && titulo.value.trim().length > 0 && sinal.value?.state === 'Promoted' && !criando.value,
-)
-const podeCriarMulti = computed(
-  () => !isSingle.value && promotedSinais.value.length > 0 && !criando.value,
+const podeCriar = computed(
+  () => !criando.value && (isSingle.value ? titulo.value.trim().length > 0 : props.sinais.length > 0),
 )
 
 async function criar() {
+  if (!podeCriar.value) return
+
   if (isSingle.value) {
-    if (!podeCriarSingle.value || !sinal.value) return
+    if (!sinal.value) return
     criando.value = true
     const t = titulo.value.trim()
     const code = await dossiesStore.criar(t, sinal.value)
@@ -56,11 +50,11 @@ async function criar() {
     return
   }
 
-  if (!podeCriarMulti.value) return
   criando.value = true
   const resultados: { sinalCode: string; ok: boolean }[] = []
-  for (const s of promotedSinais.value) {
-    const code = await dossiesStore.criar(s.title, s)
+  for (const s of props.sinais) {
+    const nome = titulo.value.trim() || s.title
+    const code = await dossiesStore.criar(nome, s)
     resultados.push({ sinalCode: s.code, ok: !!code })
   }
   criando.value = false
@@ -92,44 +86,25 @@ async function criar() {
   <Teleport to="body">
     <Transition name="slide-up">
       <div v-if="sinais.length > 0" class="barra">
-        <CoreStack gap="xs">
-          <!-- aviso: sinais não-promovidos ignorados no lote -->
-          <CoreCallout v-if="isSingle && sinal?.state !== 'Promoted'" tone="warning" icon="TriangleAlert">
-            O sinal {{ sinal?.code }} está no estado {{ sinal?.state }}. Apenas sinais no estado Promoted podem gerar dossiê.
-          </CoreCallout>
-          <CoreCallout v-else-if="!isSingle && hasNonPromoted" tone="warning" icon="TriangleAlert">
-            {{ sinais.length - promotedSinais.length }} sinal{{ sinais.length - promotedSinais.length !== 1 ? 'is' : '' }} não está{{ sinais.length - promotedSinais.length !== 1 ? 'ão' : '' }} no estado Promoted e será{{ sinais.length - promotedSinais.length !== 1 ? 'ão' : '' }} ignorado{{ sinais.length - promotedSinais.length !== 1 ? 's' : '' }}.
-          </CoreCallout>
+        <CoreCluster align="center" gap="md">
+          <CoreBadge tone="brand" size="sm">{{ sinais.length }} selecionado{{ sinais.length !== 1 ? 's' : '' }}</CoreBadge>
 
-          <CoreCluster align="center" gap="md">
-            <CoreCluster align="center" gap="xs">
-              <CoreBadge tone="brand" size="sm">{{ sinais.length }} selecionado{{ sinais.length !== 1 ? 's' : '' }}</CoreBadge>
-              <CoreText v-if="isSingle" variant="body" weight="medium">{{ sinal?.code }} — {{ sinal?.title }}</CoreText>
-            </CoreCluster>
+          <span class="barra-input">
+            <CoreInput v-model="titulo" placeholder="Nome do dossiê…" @enter="criar" />
+          </span>
 
-            <!-- modo single: campo de título manual -->
-            <span v-if="isSingle" class="barra-input">
-              <CoreInput v-model="titulo" placeholder="Nome do dossiê…" @enter="criar" />
-            </span>
+          <CoreButton
+            variant="primary"
+            icon-right="ArrowRight"
+            :disabled="!podeCriar"
+            :loading="criando"
+            @click="criar"
+          >
+            {{ isSingle ? 'Criar dossiê' : `Criar ${sinais.length} dossiê${sinais.length !== 1 ? 's' : ''}` }}
+          </CoreButton>
 
-            <!-- modo multi: título gerado automaticamente do sinal -->
-            <CoreText v-else variant="caption" tone="subtle">
-              Título gerado automaticamente a partir de cada sinal
-            </CoreText>
-
-            <CoreButton
-              variant="primary"
-              icon-right="ArrowRight"
-              :disabled="isSingle ? !podeCriarSingle : !podeCriarMulti"
-              :loading="criando"
-              @click="criar"
-            >
-              {{ isSingle ? 'Criar dossiê' : `Criar ${promotedSinais.length} dossiê${promotedSinais.length !== 1 ? 's' : ''}` }}
-            </CoreButton>
-
-            <CoreButton variant="secondary" @click="emit('limpar')">Limpar</CoreButton>
-          </CoreCluster>
-        </CoreStack>
+          <CoreButton variant="secondary" @click="emit('limpar')">Limpar</CoreButton>
+        </CoreCluster>
       </div>
     </Transition>
   </Teleport>

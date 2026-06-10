@@ -1,0 +1,78 @@
+@import '@andregutierrez/core-tokens/css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===========================================================================
+   Component type tokens (handoff v6 — node graph + lista enriquecida)
+   Pares (cor estrutural + background "soft") por tipo de componente
+   arquitetural. Usados tanto na pill de tipo da lista quanto no nó do diagrama.
+   Vivem aqui (e não em core-tokens) para não exigir bump da lib de tokens.
+   =========================================================================== */
+:root {
+  --core-t-api:         #2A6FDB;   --core-t-api-soft:    #E8F0FB;
+  --core-t-worker:      #7C4FE9;   --core-t-worker-soft: #ECEAFE;
+  --core-t-db:          #C97A12;   --core-t-db-soft:     #FCEFD9;
+  --core-t-sched:       #2B8A4F;   --core-t-sched-soft:  #E6F5EC;
+  --core-t-hook:        #A93D8E;   --core-t-hook-soft:   #F8E6F2;
+  --core-t-ext:         #8A8580;   --core-t-ext-soft:    #F3EEE6;
+}
+[data-theme="dark"] {
+  --core-t-api-soft:    #15233A;
+  --core-t-worker-soft: #221A38;
+  --core-t-db-soft:     #2A1F0D;
+  --core-t-sched-soft:  #122614;
+  --core-t-hook-soft:   #2A1424;
+  --core-t-ext-soft:    #1F1C18;
+}
+
+/* ===========================================================================
+   Activity kinds (handoff v9 — Discovery Workspace)
+   Cores por kind de evidência: alimentam tags em CoreEvidenceCard e ícones
+   em CoreToolCard. Vivem aqui (e não em core-tokens) para evitar bump da lib
+   de tokens — promover para core-tokens em release coordenada futura.
+   =========================================================================== */
+:root {
+  --core-act-interview-bg: #E6EFF8;  --core-act-interview-fg: #1F5BC4;
+  --core-act-form-bg:      #F4E9D8;  --core-act-form-fg:      #7A5A36;
+  --core-act-survey-bg:    #E6F5EC;  --core-act-survey-fg:    #1B5A2E;
+  --core-act-data-bg:      #ECEAFE;  --core-act-data-fg:      #5B5BD6;
+  --core-act-call-bg:      #FDE7D5;  --core-act-call-fg:      #A23A12;
+  --core-act-proto-bg:     #F4D7C9;  --core-act-proto-fg:     #7A3A1F;
+  --core-act-compete-bg:   #F3EFE7;  --core-act-compete-fg:   #3A332D;
+  --core-act-workshop-bg:  #FCEFD9;  --core-act-workshop-fg:  #7E5C09;
+}
+[data-theme="dark"] {
+  --core-act-interview-bg: #15233A;  --core-act-interview-fg: #6B9AE0;
+  --core-act-form-bg:      #2A1F0D;  --core-act-form-fg:      #C9A878;
+  --core-act-survey-bg:    #122614;  --core-act-survey-fg:    #5DBF7F;
+  --core-act-data-bg:      #221A38;  --core-act-data-fg:      #9D93FF;
+  --core-act-call-bg:      #2D1505;  --core-act-call-fg:      #E08A5C;
+  --core-act-proto-bg:     #2D1A0F;  --core-act-proto-fg:     #C9967A;
+  --core-act-compete-bg:   #1F1C18;  --core-act-compete-fg:   #A09890;
+  --core-act-workshop-bg:  #2A1F08;  --core-act-workshop-fg:  #D4A647;
+}
+
+@layer base {
+  /* Reset complementar */
+  button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+  input, textarea, select { font: inherit; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+}
+
+@layer components {
+  /* Utilitários globais usados na composição */
+  .core-divider {
+    height: 1px;
+    background: var(--core-line);
+    width: 100%;
+  }
+  .core-eyebrow {
+    font-family: var(--core-font-mono);
+    font-size: var(--core-text-2xs);
+    letter-spacing: var(--core-tracking-widest);
+    text-transform: uppercase;
+    color: var(--core-ink-3);
+  }
+}

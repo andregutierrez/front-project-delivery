@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   CorePageHeader,
@@ -7,23 +7,38 @@ import {
   CoreSection,
   CoreStack,
   CoreCluster,
-  CoreListRow,
+  CorePanel,
   CoreText,
   CoreBadge,
   CoreButton,
   CoreIcon,
+  CoreScrollArea,
   CoreEmpty,
 } from '@andregutierrez/core-ui'
+import PdDossieRow from '@/components/PdDossieRow.vue'
 import { useDossiesStore } from '@/stores/dossies'
-import { relativeTime } from '@/utils/relativeTime'
-import type { DossieState } from '@/types/domain'
+
+interface SugestaoIA {
+  descricao: string
+  codigosRelacionados?: string[]
+}
+
+const sugestoesIA = ref<SugestaoIA[]>([
+  { descricao: 'possível consolidação', codigosRelacionados: ['DOS-004', 'DOS-002'] },
+  { descricao: 'dossiê sem validação há 7 dias' },
+])
+
+const sugestoesIATexto = computed(() =>
+  sugestoesIA.value
+    .map(s => s.codigosRelacionados?.length
+      ? `${s.descricao} ${s.codigosRelacionados.join('||')}`
+      : s.descricao,
+    )
+    .join(' · '),
+)
 
 const dossiesStore = useDossiesStore()
 const router = useRouter()
-
-const STATE_LABEL: Record<DossieState, string> = { Drafting: 'Rascunho', Validated: 'Validado' }
-const STATE_TONE: Record<DossieState, 'warning' | 'success'> = { Drafting: 'warning', Validated: 'success' }
-const STATE_ACCENT: Record<DossieState, 'accent' | 'success'> = { Drafting: 'accent', Validated: 'success' }
 
 onMounted(() => dossiesStore.carregar())
 </script>
@@ -46,44 +61,60 @@ onMounted(() => dossiesStore.carregar())
 
   <CoreContainer size="xl">
     <CoreSection padding="sm">
-      <CoreEmpty v-if="dossiesStore.loading" icon="LoaderCircle" title="Carregando dossiês…" description="Aguarde enquanto buscamos os dados." />
-      <CoreEmpty v-else-if="dossiesStore.error" icon="CircleAlert" :title="dossiesStore.error" description="Verifique a conexão com o servidor e tente novamente." />
-      <CoreEmpty
-        v-else-if="dossiesStore.lista.length === 0"
-        icon="FolderOpen"
-        title="Nenhum dossiê criado"
-        description="Selecione um sinal promovido na tela de Feed e crie o primeiro dossiê."
-      />
+      <CorePanel icon="FolderOpen" title="Dossiês" :count="dossiesStore.lista.length" code="dossier_get_v1" padding="none">
+        <template #actions>
+          <CoreButton variant="ai-subtle" size="sm" icon-left="Sparkles">Pedir à IA</CoreButton>
+        </template>
 
-      <CoreStack v-else gap="sm">
-        <CoreText variant="caption" tone="subtle">
-          {{ dossiesStore.lista.length }} dossiê{{ dossiesStore.lista.length !== 1 ? 's' : '' }}
-        </CoreText>
+        <CoreEmpty v-if="dossiesStore.loading" icon="LoaderCircle" title="Carregando dossiês…" description="Aguarde enquanto buscamos os dados." />
+        <CoreEmpty v-else-if="dossiesStore.error" icon="CircleAlert" :title="dossiesStore.error" description="Verifique a conexão com o servidor e tente novamente." />
+        <CoreEmpty
+          v-else-if="dossiesStore.lista.length === 0"
+          icon="FolderOpen"
+          title="Nenhum dossiê criado"
+          description="Selecione um sinal promovido na tela de Feed e crie o primeiro dossiê."
+        />
 
-        <CoreListRow
-          v-for="dossie in dossiesStore.lista"
-          :key="dossie.key"
-          clickable
-          :accent="STATE_ACCENT[dossie.state]"
-          @click="router.push(`/dossies/${dossie.key}`)"
-        >
-          <CoreStack gap="xs">
-            <CoreCluster gap="xs">
-              <CoreText variant="mono" tone="subtle" as="span">{{ dossie.code }}</CoreText>
-              <CoreText variant="body" weight="semibold" as="span">{{ dossie.title }}</CoreText>
-              <CoreBadge :tone="STATE_TONE[dossie.state]" size="xs">{{ STATE_LABEL[dossie.state] }}</CoreBadge>
-            </CoreCluster>
-            <CoreCluster gap="xs" align="center">
-              <CoreIcon name="Signal" :size="11" class="text-ink-3" />
-              <CoreText variant="mono" tone="subtle" as="span">{{ dossie.signalCode }}</CoreText>
-              <CoreText variant="caption" tone="subtle" as="span">· {{ relativeTime(dossie.openedAt) }}</CoreText>
-            </CoreCluster>
+        <CoreScrollArea v-else max-height="60vh" padding="none">
+          <CoreStack gap="none">
+            <PdDossieRow
+              v-for="dossie in dossiesStore.lista"
+              :key="dossie.key"
+              :dossie="dossie"
+              @abrir="router.push(`/dossies/${dossie.key}`)"
+            />
           </CoreStack>
-          <template #end>
-            <CoreIcon name="ChevronRight" :size="14" class="text-ink-4" />
-          </template>
-        </CoreListRow>
-      </CoreStack>
+        </CoreScrollArea>
+
+        <button v-if="sugestoesIA.length > 0" type="button" class="sugestoes-strip">
+          <CoreIcon name="Sparkles" :size="13" />
+          <span>
+            <strong>{{ sugestoesIA.length }} sugestões da IA</strong> — {{ sugestoesIATexto }}
+          </span>
+          <span class="sugestoes-strip__arrow">Revisar →</span>
+        </button>
+      </CorePanel>
     </CoreSection>
   </CoreContainer>
 </template>
+
+<style scoped>
+.sugestoes-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 14px;
+  border: 0;
+  border-top: 1px solid var(--core-line-2);
+  border-left: 2px solid var(--core-ai-500);
+  background: var(--core-ai-tint);
+  color: var(--core-ai-700);
+  font: inherit;
+  font-size: var(--core-text-xs);
+  cursor: pointer;
+  text-align: left;
+}
+.sugestoes-strip:hover { background: var(--core-ai-50); }
+.sugestoes-strip__arrow { margin-left: auto; font-weight: 600; }
+</style>

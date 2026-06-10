@@ -1,0 +1,73 @@
+{
+  "name": "@andregutierrez/core-ui",
+  "version": "0.22.0",
+  "description": "Biblioteca de componentes Vue 3 + PrimeVue 4 (unstyled) que compõem o design system CORE.",
+  "license": "MIT",
+  "author": "André Gutierrez",
+  "type": "module",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./styles": "./src/styles/global.css"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.build.json",
+    "clean": "rimraf dist",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./styles": "./src/styles/global.css",
+      "./components.css": "./dist/index.css"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andregutierrez/core-frontend.git",
+    "directory": "packages/ui"
+  },
+  "dependencies": {
+    "@andregutierrez/core-tokens": "workspace:*",
+    "lucide-vue-next": "^0.460.0",
+    "markdown-it": "^14.1.0",
+    "md-editor-v3": "^6.5.1",
+    "vue-router": "^4.4.5",
+    "@vue-flow/core": "^1.41.5",
+    "@vue-flow/background": "^1.3.2",
+    "@vue-flow/controls": "^1.1.2",
+    "@vue-flow/minimap": "^1.5.2"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0",
+    "primevue": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "@vitejs/plugin-vue": "^5.1.4",
+    "vite": "^5.4.10",
+    "vue-tsc": "^2.1.10",
+    "typescript": "5.6.3",
+    "rimraf": "^6.0.1",
+    "vue": "^3.5.13",
+    "primevue": "^4.2.5"
+  }
+}

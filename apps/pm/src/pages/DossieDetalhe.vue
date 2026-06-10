@@ -185,7 +185,7 @@ onMounted(async () => {
 
         <!-- principal -->
         <CoreStack gap="md">
-          <CorePanel id="sec-problema" icon="Target" title="Problema articulado" :code="dossie.promotedSignal.signalCode" accent="brand" padding="md">
+          <CorePanel id="sec-problema" icon="Target" title="Problema articulado" accent="brand" padding="md">
             <CoreStack gap="sm">
               <CoreText variant="body">{{ dossie.promotedSignal.pain }}</CoreText>
               <CoreDivider />
@@ -197,11 +197,12 @@ onMounted(async () => {
           </CorePanel>
 
           <!-- Stakeholders -->
-          <PdColecaoIA panel-id="sec-stakeholders" title="Stakeholders" icon="Users" code="stakeholder_get_v1"
+          <PdColecaoIA panel-id="sec-stakeholders" title="Stakeholders" icon="Users" :page-title="dossie?.title"
             :count="stakeholders.confirmados.value.length" :suggestions="stakeholders.pendentes.value" :fields="stakeFields"
             :messages="stakeholders.msgs.value" :sending="stakeholders.sending.value"
             @accept="stakeholders.aceitar" @dismiss="stakeholders.descartar" @accept-all="stakeholders.aceitarTodas" @add="stakeholders.adicionar" @ask="stakeholders.perguntar">
-            <CoreStack gap="none">
+            <CoreEmpty v-if="!stakeholders.confirmados.value.length" icon="Users" title="Nenhum stakeholder mapeado" description="Adicione manualmente ou peça à IA." />
+            <CoreStack v-else gap="none">
               <CoreListRow v-for="s in stakeholders.confirmados.value" :key="s.key" flat>
                 <CoreStack gap="xs">
                   <CoreCluster gap="xs">
@@ -219,7 +220,7 @@ onMounted(async () => {
           </PdColecaoIA>
 
           <!-- Entrevistas -->
-          <PdColecaoIA panel-id="sec-entrevistas" title="Entrevistas" icon="Mic" code="qualitative_transcript_get_v1"
+          <PdColecaoIA panel-id="sec-entrevistas" title="Entrevistas" icon="Mic" :page-title="dossie?.title"
             :count="entrevistas.confirmados.value.length" :suggestions="entrevistas.pendentes.value" :fields="entrFields"
             :messages="entrevistas.msgs.value" :sending="entrevistas.sending.value"
             @accept="entrevistas.aceitar" @dismiss="entrevistas.descartar" @accept-all="entrevistas.aceitarTodas" @add="entrevistas.adicionar" @ask="entrevistas.perguntar">
@@ -231,21 +232,23 @@ onMounted(async () => {
           </PdColecaoIA>
 
           <!-- Jornada -->
-          <PdColecaoIA panel-id="sec-jornada" title="Jornada atual (as-is)" icon="GitBranch" code="journey_get_v1"
+          <PdColecaoIA panel-id="sec-jornada" title="Jornada atual (as-is)" icon="GitBranch" :page-title="dossie?.title"
             :count="jornada.confirmados.value.length" :suggestions="jornada.pendentes.value" :fields="jornadaFields"
             :messages="jornada.msgs.value" :sending="jornada.sending.value"
             @accept="jornada.aceitar" @dismiss="jornada.descartar" @accept-all="jornada.aceitarTodas" @add="jornada.adicionar" @ask="jornada.perguntar">
-            <div class="px-3 py-2">
+            <CoreEmpty v-if="!jornada.confirmados.value.length" icon="GitBranch" title="Nenhuma etapa na jornada" description="Mapeie o as-is ou peça à IA." />
+            <div v-else class="px-3 py-2">
               <CoreTimeline :events="jornadaEvents" aria-label="Jornada atual" />
             </div>
           </PdColecaoIA>
 
           <!-- Material -->
-          <PdColecaoIA panel-id="sec-material" title="Material-fonte" icon="BookOpen" code="source_material_get_v1"
+          <PdColecaoIA panel-id="sec-material" title="Material-fonte" icon="BookOpen" :page-title="dossie?.title"
             :count="material.confirmados.value.length" :suggestions="material.pendentes.value" :fields="matFields"
             :messages="material.msgs.value" :sending="material.sending.value"
             @accept="material.aceitar" @dismiss="material.descartar" @accept-all="material.aceitarTodas" @add="material.adicionar" @ask="material.perguntar">
-            <CoreStack gap="none">
+            <CoreEmpty v-if="!material.confirmados.value.length" icon="BookOpen" title="Nenhum material-fonte" description="Adicione uma fonte ou peça à IA." />
+            <CoreStack v-else gap="none">
               <CoreListRow v-for="m in material.confirmados.value" :key="m.key" flat>
                 <CoreStack gap="xs">
                   <CoreText variant="body" weight="medium" as="span">{{ m.origem }}</CoreText>
@@ -284,11 +287,12 @@ onMounted(async () => {
           </CorePanel>
 
           <!-- Premissas -->
-          <PdColecaoIA title="Premissas frágeis" icon="TriangleAlert"
+          <PdColecaoIA title="Premissas frágeis" icon="TriangleAlert" :page-title="dossie?.title"
             :count="premissas.confirmados.value.length" :suggestions="premissas.pendentes.value" :fields="premFields"
             :messages="premissas.msgs.value" :sending="premissas.sending.value"
             @accept="premissas.aceitar" @dismiss="premissas.descartar" @accept-all="premissas.aceitarTodas" @add="premissas.adicionar" @ask="premissas.perguntar">
-            <CoreStack gap="none">
+            <CoreEmpty v-if="!premissas.confirmados.value.length" icon="TriangleAlert" title="Nenhuma premissa frágil" description="Registre uma premissa ou peça à IA." />
+            <CoreStack v-else gap="none">
               <CoreListRow v-for="p in premissas.confirmados.value" :key="p.key" flat>
                 <CoreStack gap="xs">
                   <CoreCluster gap="xs">
@@ -302,11 +306,12 @@ onMounted(async () => {
           </PdColecaoIA>
 
           <!-- Lacunas -->
-          <PdColecaoIA title="Lacunas de contexto" icon="CircleHelp"
+          <PdColecaoIA title="Lacunas de contexto" icon="CircleHelp" :page-title="dossie?.title"
             :count="lacunas.confirmados.value.length" :suggestions="lacunas.pendentes.value" :fields="lacFields"
             :messages="lacunas.msgs.value" :sending="lacunas.sending.value"
             @accept="lacunas.aceitar" @dismiss="lacunas.descartar" @accept-all="lacunas.aceitarTodas" @add="lacunas.adicionar" @ask="lacunas.perguntar">
-            <CoreStack gap="none">
+            <CoreEmpty v-if="!lacunas.confirmados.value.length" icon="CircleHelp" title="Nenhuma lacuna de contexto" description="Registre uma pergunta em aberto ou peça à IA." />
+            <CoreStack v-else gap="none">
               <CoreListRow v-for="l in lacunas.confirmados.value" :key="l.key" flat density="compact">
                 <template #start><CoreText variant="mono" tone="subtle" as="span">{{ l.code }}</CoreText></template>
                 <CoreText variant="caption" as="span">{{ l.desc }}</CoreText>

@@ -4,7 +4,7 @@ export default {
   content: [
     './index.html',
     './src/**/*.{vue,ts,tsx}',
-    './node_modules/@andregutierrez/core-ui/dist/**/*.{js,mjs}',
+    '../../packages/ui/src/**/*.{vue,ts}',
   ],
   theme: { extend: {} },
   plugins: [],

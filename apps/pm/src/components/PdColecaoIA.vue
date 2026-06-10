@@ -16,12 +16,13 @@
  *     <CoreListRow v-for="s in confirmados" :key="s.key" flat> … </CoreListRow>
  *   </PdColecaoIA>
  */
-import { ref, reactive, computed, watch } from 'vue'
+import { ref, reactive, computed, watch, onUnmounted } from 'vue'
 import {
-  CorePanel, CoreButton, CoreDrawer, CoreSegmented, CoreField, CoreInput, CoreSelect,
+  CorePanel, CoreButton, CoreMenu, CoreDrawer, CoreSegmented, CoreField, CoreInput, CoreSelect,
   CoreTextarea, CoreText, CoreBadge, CoreCard, CoreEmpty, CoreIcon, CoreChatComposer,
-  CoreStack, CoreCluster,
+  CoreStack, CoreCluster, CoreDivider,
 } from '@andregutierrez/core-ui'
+import type { MenuItem } from '@andregutierrez/core-ui'
 
 export type ColecaoTone = 'neutral' | 'brand' | 'ai' | 'success' | 'warning' | 'danger' | 'info'
 export interface ColecaoField { key: string; label: string; type?: 'text' | 'textarea' | 'select'; options?: { value: string; label: string }[]; placeholder?: string; required?: boolean }
@@ -39,7 +40,26 @@ const props = withDefaults(defineProps<{
   messages: ColecaoMsg[]
   sending?: boolean
   scopeLabel?: string
+  /** Texto do drawer "Sobre" explicando o que a seção reúne. Tem fallback genérico. */
+  infoDescription?: string
+  /** Nome do agente de IA que alimenta a seção (ex.: "Agente pesquisador"). */
+  agentName?: string
+  /** O que o agente faz nesta seção. Tem fallback genérico. */
+  agentDescription?: string
+  /** Título da página, exibido na barra do modo "tela cheia". */
+  pageTitle?: string
 }>(), { sending: false })
+
+// Conteúdo do drawer "Sobre" — usa props quando fornecidas, senão fallback genérico.
+const infoText = computed(() =>
+  props.infoDescription
+  ?? `Esta seção reúne ${props.title.toLowerCase()} do dossiê. Cada item tem proveniência explícita: origem humana (entrada manual) ou de IA (sugestões de agentes que você revisa e aceita).`,
+)
+const agentLabel = computed(() => props.agentName ?? 'Agente de descoberta')
+const agentText = computed(() =>
+  props.agentDescription
+  ?? `Analisa o material do dossiê e propõe itens para ${props.title.toLowerCase()}. As propostas ficam em "Sugestões" para curadoria humana antes de entrarem na lista — nada é confirmado sem você aceitar.`,
+)
 
 const emit = defineEmits<{
   accept: [p: ColecaoProposta]
@@ -48,10 +68,22 @@ const emit = defineEmits<{
   edit: [p: ColecaoProposta]
   add: [record: Record<string, string>]
   ask: [text: string]
+  export: []
 }>()
 
 const open = ref(false)
+const infoOpen = ref(false)
+const full = ref(false)
 const tab = ref<'chat' | 'form' | 'sug'>('chat')
+
+// modo "tela cheia": trava o scroll do body e fecha no ESC
+function onKeydown(e: KeyboardEvent) { if (e.key === 'Escape' && full.value) full.value = false }
+watch(full, v => {
+  document.body.style.overflow = v ? 'hidden' : ''
+  if (v) document.addEventListener('keydown', onKeydown)
+  else document.removeEventListener('keydown', onKeydown)
+})
+onUnmounted(() => { document.body.style.overflow = ''; document.removeEventListener('keydown', onKeydown) })
 
 const segOptions = computed(() => [
   { value: 'chat', label: 'Conversa' },
@@ -61,6 +93,19 @@ const segOptions = computed(() => [
 
 function openTab(t: 'chat' | 'form' | 'sug') { tab.value = t; open.value = true }
 defineExpose({ open: (t: 'chat' | 'form' | 'sug' = 'chat') => openTab(t) })
+
+// Menu de ações da seção (overflow "…") — consolida as ações secundárias.
+const menuItems = computed<MenuItem[]>(() => [
+  { value: 'form', label: 'Adicionar manualmente', icon: 'Plus' },
+  { value: 'sug', label: props.suggestions.length ? `Revisar sugestões (${props.suggestions.length})` : 'Revisar sugestões', icon: 'Sparkles' },
+  { value: 'full', label: full.value ? 'Restaurar' : 'Expandir', icon: full.value ? 'Minimize2' : 'Maximize2' },
+  { value: 'export', label: 'Exportar seção', icon: 'Download', separator: true },
+])
+function onMenuSelect(value: string) {
+  if (value === 'export') emit('export')
+  else if (value === 'full') full.value = !full.value
+  else openTab(value as 'form' | 'sug')
+}
 
 // formulário dinâmico
 const form = reactive<Record<string, string>>({})
@@ -72,22 +117,44 @@ function editProp(p: ColecaoProposta) { emit('edit', p); tab.value = 'form' }
 </script>
 
 <template>
-  <CorePanel :id="panelId" :icon="icon" :title="title" :count="count" :code="code" padding="none">
-    <template #actions>
-      <CoreButton variant="ai-subtle" size="sm" icon-left="Sparkles" @click="openTab('chat')">Pedir à IA</CoreButton>
-      <CoreButton size="sm" icon-left="Plus" @click="openTab('form')">Adicionar</CoreButton>
-    </template>
+  <Teleport to="body" :disabled="!full">
+    <div :class="['pd-collection', { 'pd-collection--full': full }]">
+      <!-- barra do modo tela cheia: mantém o título da página visível -->
+      <div v-if="full" class="pd-fullbar">
+        <CoreCluster gap="xs" align="center">
+          <CoreIcon name="FileText" :size="15" class="text-ink-3" />
+          <CoreText variant="body" weight="semibold" as="span">{{ pageTitle ?? title }}</CoreText>
+        </CoreCluster>
+        <span class="pd-fullbar__spacer" />
+        <CoreButton variant="secondary" size="sm" icon-left="Minimize2" @click="full = false">Restaurar</CoreButton>
+      </div>
 
-    <!-- lista confirmada (fonte de verdade) — renderizada pelo pai -->
-    <slot />
+      <CorePanel
+        :id="panelId" :icon="icon" :title="title" :count="count" :code="code" padding="none"
+        :class="['pd-panel', { 'pd-panel--full': full }]"
+      >
+        <template #actions>
+          <CoreButton variant="ai-subtle" size="sm" icon-only="Sparkles" :aria-label="`Pedir à IA — ${title}`" :title="`Pedir à IA — ${title}`" @click="openTab('chat')" />
+          <CoreButton size="sm" variant="ghost" icon-only="Info" :aria-label="`Sobre ${title}`" :title="`Sobre ${title}`" @click="infoOpen = true" />
+          <CoreMenu :items="menuItems" side="right" @select="onMenuSelect">
+            <CoreButton size="sm" variant="ghost" icon-only="Ellipsis" :aria-label="`Ações de ${title}`" />
+          </CoreMenu>
+        </template>
 
-    <!-- faixa de pendências da IA, dentro do box -->
-    <button v-if="suggestions.length" type="button" class="pd-strip" @click="openTab('sug')">
-      <CoreIcon name="Sparkles" :size="13" />
-      <span><strong>{{ suggestions.length }}</strong> {{ suggestions.length === 1 ? 'sugestão da IA pendente' : 'sugestões da IA pendentes' }}</span>
-      <span class="pd-strip__arrow">Revisar →</span>
-    </button>
-  </CorePanel>
+        <!-- lista confirmada (fonte de verdade) — renderizada pelo pai -->
+        <div :class="['pd-body', { 'pd-body--full': full }]">
+          <slot />
+        </div>
+
+        <!-- faixa de pendências da IA, dentro do box -->
+        <button v-if="suggestions.length" type="button" class="pd-strip" @click="openTab('sug')">
+          <CoreIcon name="Sparkles" :size="13" />
+          <span><strong>{{ suggestions.length }}</strong> {{ suggestions.length === 1 ? 'sugestão da IA pendente' : 'sugestões da IA pendentes' }}</span>
+          <span class="pd-strip__arrow">Revisar →</span>
+        </button>
+      </CorePanel>
+    </div>
+  </Teleport>
 
   <CoreDrawer v-model="open" side="right" size="md">
     <template #header>
@@ -154,9 +221,109 @@ function editProp(p: ColecaoProposta) { emit('edit', p); tab.value = 'form' }
       </CoreStack>
     </CoreStack>
   </CoreDrawer>
+
+  <!-- Drawer "Sobre" — explica a seção e o agente de IA que a alimenta -->
+  <CoreDrawer v-model="infoOpen" side="right" size="sm">
+    <template #header>
+      <CoreCluster gap="xs" align="center">
+        <CoreIcon name="Info" :size="15" class="text-ink-3" />
+        <CoreText variant="body" weight="semibold" as="span">Sobre a seção</CoreText>
+        <CoreBadge tone="neutral" size="xs">{{ scopeLabel ?? title }}</CoreBadge>
+      </CoreCluster>
+    </template>
+
+    <CoreStack gap="md">
+      <!-- O que é -->
+      <CoreStack gap="xs">
+        <CoreCluster gap="xs" align="center">
+          <CoreIcon v-if="icon" :name="icon" :size="14" class="text-ink-3" />
+          <CoreText variant="overline" tone="subtle">{{ title }}</CoreText>
+        </CoreCluster>
+        <CoreText variant="body" tone="muted">{{ infoText }}</CoreText>
+      </CoreStack>
+
+      <CoreDivider />
+
+      <!-- Agente de IA -->
+      <CoreStack gap="xs">
+        <CoreCluster gap="xs" align="center">
+          <CoreIcon name="Sparkles" :size="14" class="text-ai-500" />
+          <CoreText variant="overline" tone="subtle">Agente · {{ agentLabel }}</CoreText>
+        </CoreCluster>
+        <CoreText variant="body" tone="muted">{{ agentText }}</CoreText>
+        <CoreCluster v-if="code" gap="xs" align="center">
+          <CoreText variant="caption" tone="subtle" as="span">Ferramenta</CoreText>
+          <CoreBadge tone="info" size="xs">{{ code }}</CoreBadge>
+        </CoreCluster>
+      </CoreStack>
+
+      <CoreDivider />
+
+      <!-- Proveniência -->
+      <CoreStack gap="xs">
+        <CoreText variant="overline" tone="subtle">Proveniência</CoreText>
+        <CoreCluster gap="xs" align="center">
+          <CoreBadge tone="ai" size="xs">IA ✓</CoreBadge>
+          <CoreText variant="caption" tone="muted" as="span">sugerido por agente, revisado e aceito por você</CoreText>
+        </CoreCluster>
+        <CoreCluster gap="xs" align="center">
+          <CoreBadge tone="neutral" size="xs">humano</CoreBadge>
+          <CoreText variant="caption" tone="muted" as="span">inserido manualmente</CoreText>
+        </CoreCluster>
+      </CoreStack>
+
+      <!-- conteúdo extra opcional do pai -->
+      <slot name="info" />
+
+      <CoreCluster gap="xs" justify="end">
+        <CoreButton variant="secondary" @click="infoOpen = false">Fechar</CoreButton>
+      </CoreCluster>
+    </CoreStack>
+  </CoreDrawer>
 </template>
 
 <style scoped>
+/* ───────────────────────── modo tela cheia ───────────────────────── */
+.pd-collection--full {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 20px 20px;
+  background: var(--core-paper);
+  overflow: hidden;
+}
+.pd-fullbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 4px 2px 10px;
+  border-bottom: 1px solid var(--core-line-2);
+}
+.pd-fullbar__spacer { flex: 1; }
+
+/* no modo full o painel ocupa o resto e a lista rola internamente */
+.pd-collection--full :deep(.pd-panel) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pd-collection--full :deep(.pd-panel > div) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pd-body--full {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .pd-strip {
   display: flex; align-items: center; gap: 8px; width: 100%;
   padding: 9px 14px; border: 0; border-top: 1px solid var(--core-line-2);

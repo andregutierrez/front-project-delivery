@@ -10,8 +10,8 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@andregutierrez/core-tokens": "^0.4.0",
-    "@andregutierrez/core-ui": "^0.19.0",
+    "@andregutierrez/core-tokens": "workspace:*",
+    "@andregutierrez/core-ui": "workspace:*",
     "pinia": "^2.3.1",
     "primevue": "^4.5.5",
     "vue": "^3.5.34",

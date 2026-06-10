@@ -12,6 +12,18 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/ReportarNecessidade.vue'),
     meta: { title: 'Reportar necessidade' },
   },
+  {
+    path: '/pesquisas',
+    name: 'pesquisas',
+    component: () => import('@/pages/Pesquisas.vue'),
+    meta: { title: 'Pesquisas' },
+  },
+  {
+    path: '/notificacoes',
+    name: 'notificacoes',
+    component: () => import('@/pages/Notificacoes.vue'),
+    meta: { title: 'Notificações' },
+  },
 ]
 
 export const router = createRouter({

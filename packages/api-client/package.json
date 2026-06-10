@@ -1,0 +1,48 @@
+{
+  "name": "@andregutierrez/core-api-client",
+  "version": "0.2.0",
+  "description": "Factory de HttpClient com refresh-token, ApiError e storage configuráveis — base para apps que consomem APIs REST com auth Bearer.",
+  "license": "MIT",
+  "author": "André Gutierrez",
+  "type": "module",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rimraf dist",
+    "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andregutierrez/core-frontend.git",
+    "directory": "packages/api-client"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3",
+    "rimraf": "^6.0.1"
+  }
+}

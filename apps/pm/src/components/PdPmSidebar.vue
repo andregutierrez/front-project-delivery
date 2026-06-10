@@ -17,6 +17,39 @@ const sections: SidebarMenuSection[] = [
       { to: '/dossies', icon: 'FolderOpen', label: 'Dossiês' },
     ],
   },
+  {
+    label: 'Especificação',
+    items: [
+      { to: '/specs', icon: 'ClipboardList', label: 'Especificações' },
+      { to: '/design-spec', icon: 'PenTool', label: 'Design Spec' },
+      { to: '/arquitetura', icon: 'Layers', label: 'Arquitetura' },
+    ],
+  },
+  {
+    label: 'Execução',
+    items: [
+      { to: '/plano', icon: 'ListChecks', label: 'Plano de dev' },
+      { to: '/review', icon: 'GitPullRequest', label: 'Code Review' },
+    ],
+  },
+  {
+    label: 'Pós-Implementação',
+    items: [
+      { to: '/ciclo', icon: 'RefreshCw', label: 'Ciclo pós-impl' },
+    ],
+  },
+  {
+    label: 'Estratégia',
+    items: [
+      { to: '/portfolio', icon: 'Briefcase', label: 'Portfolio' },
+    ],
+  },
+  {
+    label: 'Administração',
+    items: [
+      { to: '/admin', icon: 'Settings', label: 'Admin' },
+    ],
+  },
 ]
 </script>
 

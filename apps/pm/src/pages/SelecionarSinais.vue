@@ -11,6 +11,8 @@ import {
   CoreSegmented,
   CoreText,
   CoreBadge,
+  CoreButton,
+  CoreIcon,
   CoreScrollArea,
   CoreEmpty,
 } from '@andregutierrez/core-ui'
@@ -20,6 +22,25 @@ import PdSelecaoBarra from '@/components/PdSelecaoBarra.vue'
 import PdDetalhesSinal from '@/components/PdDetalhesSinal.vue'
 import { useSinaisPmStore } from '@/stores/sinaisPm'
 import type { SinalSource, SinalState } from '@/types/domain'
+
+interface SugestaoIA {
+  descricao: string
+  codigosRelacionados?: string[]
+}
+
+const sugestoesIA = ref<SugestaoIA[]>([
+  { descricao: 'possivel duplicata', codigosRelacionados: ['SIG-038', 'SIG-035'] },
+  { descricao: 'novo sinal de tickets' },
+])
+
+const sugestoesIATexto = computed(() =>
+  sugestoesIA.value
+    .map(s => s.codigosRelacionados?.length
+      ? `${s.descricao} ${s.codigosRelacionados.join('||')}`
+      : s.descricao,
+    )
+    .join(' · '),
+)
 
 const sinaisStore = useSinaisPmStore()
 
@@ -115,11 +136,10 @@ onMounted(() => sinaisStore.carregar())
         </CoreCluster>
 
         <!-- Lista -->
-        <CorePanel icon="Filter" title="Sinais" :count="sinaisFiltrados.length" padding="none">
+        <CorePanel icon="Radio" title="Sinais" :count="sinaisFiltrados.length" code="signal_get_v1" padding="none">
           <template #actions>
-            <CoreText v-if="sinaisSelecionados.length > 0" variant="caption" tone="brand" weight="medium">
-              {{ sinaisSelecionados.length }} selecionado{{ sinaisSelecionados.length !== 1 ? 's' : '' }}
-            </CoreText>
+            <CoreButton variant="ai-subtle" size="sm" icon-left="Sparkles">Pedir à IA</CoreButton>
+            <CoreButton size="sm" icon-left="Plus">Registrar sinal</CoreButton>
           </template>
 
           <CoreEmpty v-if="sinaisStore.loading" icon="LoaderCircle" title="Carregando sinais…" description="Aguarde enquanto buscamos os dados." />
@@ -138,6 +158,14 @@ onMounted(() => sinaisStore.carregar())
               />
             </CoreStack>
           </CoreScrollArea>
+
+          <button v-if="sugestoesIA.length > 0" type="button" class="sugestoes-strip">
+            <CoreIcon name="Sparkles" :size="13" />
+            <span>
+              <strong>{{ sugestoesIA.length }} sugestões da IA</strong> — {{ sugestoesIATexto }}
+            </span>
+            <span class="sugestoes-strip__arrow">Revisar →</span>
+          </button>
         </CorePanel>
       </CoreStack>
     </CoreSection>
@@ -147,3 +175,24 @@ onMounted(() => sinaisStore.carregar())
 
   <PdDetalhesSinal :sinal="sinalParaDetalhe" :visible="detalheAberto" @fechar="fecharDetalhe" />
 </template>
+
+<style scoped>
+.sugestoes-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 14px;
+  border: 0;
+  border-top: 1px solid var(--core-line-2);
+  border-left: 2px solid var(--core-ai-500);
+  background: var(--core-ai-tint);
+  color: var(--core-ai-700);
+  font: inherit;
+  font-size: var(--core-text-xs);
+  cursor: pointer;
+  text-align: left;
+}
+.sugestoes-strip:hover { background: var(--core-ai-50); }
+.sugestoes-strip__arrow { margin-left: auto; font-weight: 600; }
+</style>
