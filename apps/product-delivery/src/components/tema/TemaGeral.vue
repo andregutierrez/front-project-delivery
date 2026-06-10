@@ -170,7 +170,7 @@ function aceitarRota() {
         <CoreStack gap="sm">
           <template v-if="tema.decisao">
             <CoreBadge :tone="tema.decisao.tipo === 'não avançar' ? 'neutral' : 'success'" size="sm">decidido: {{ tema.decisao.tipo }}</CoreBadge>
-            <CoreButton variant="primary" size="sm" block @click="router.push('/iniciativas')">Abrir INIT-001 →</CoreButton>
+            <CoreButton v-if="tema.decisao.tipo !== 'não avançar'" variant="primary" size="sm" block @click="router.push('/iniciativas')">Abrir INIT-001 →</CoreButton>
             <CoreButton variant="ghost" size="sm" @click="tema.desfazerDecisao">desfazer (protótipo)</CoreButton>
           </template>
           <template v-else>
