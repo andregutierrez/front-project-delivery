@@ -44,6 +44,7 @@ export { default as CoreTimeline } from './components/CoreTimeline.vue'
 export { default as CorePipelineStrip } from './components/CorePipelineStrip.vue'
 export { default as CoreLifecycleStrip } from './components/CoreLifecycleStrip.vue'
 export { default as CoreEvidenceCard } from './components/CoreEvidenceCard.vue'
+export { default as CoreEvidenceChip } from './components/CoreEvidenceChip.vue'
 export { default as CoreToolCard } from './components/CoreToolCard.vue'
 export { default as CoreToolkitDrawer } from './components/CoreToolkitDrawer.vue'
 
