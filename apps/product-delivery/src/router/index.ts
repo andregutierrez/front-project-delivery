@@ -33,6 +33,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/IniciativasPage.vue'),
     meta: { title: 'Iniciativas' },
   },
+  { path: '/specs', name: 'specs', component: () => import('@/pages/SpecsPage.vue'), meta: { title: 'Specs & Ledger' } },
+  { path: '/specs/:code', name: 'spec-detalhe', component: () => import('@/pages/SpecDetalhePage.vue'), meta: { title: 'Spec' } },
+  { path: '/arquitetura', name: 'arquitetura', component: () => import('@/pages/ArquiteturaPage.vue'), meta: { title: 'Arquitetura' } },
+  { path: '/arquitetura/:code', name: 'arq-detalhe', component: () => import('@/pages/ArqDetalhePage.vue'), meta: { title: 'Baseline' } },
+  { path: '/design-spec', name: 'design-spec', component: () => import('@/pages/DesignSpecPage.vue'), meta: { title: 'Design Spec' } },
+  { path: '/plano', name: 'plano', component: () => import('@/pages/PlanoPage.vue'), meta: { title: 'Plano de implementação' } },
+  { path: '/review', name: 'review', component: () => import('@/pages/ReviewPage.vue'), meta: { title: 'Code Review' } },
+  { path: '/ciclo', name: 'ciclo', component: () => import('@/pages/CicloPage.vue'), meta: { title: 'Ciclo pós-impl' } },
+  { path: '/portfolio', name: 'portfolio', component: () => import('@/pages/PortfolioPage.vue'), meta: { title: 'Portfolio' } },
+  { path: '/admin', name: 'admin', component: () => import('@/pages/AdminPage.vue'), meta: { title: 'Admin' } },
 ]
 
 export const router = createRouter({
