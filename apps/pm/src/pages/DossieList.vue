@@ -7,13 +7,13 @@ import {
   CoreSection,
   CoreStack,
   CoreCluster,
+  CoreListRow,
   CoreText,
   CoreBadge,
   CoreButton,
   CoreIcon,
   CoreEmpty,
 } from '@andregutierrez/core-ui'
-import PdListRow from '@/components/PdListRow.vue'
 import { useDossiesStore } from '@/stores/dossies'
 import { relativeTime } from '@/utils/relativeTime'
 import type { DossieState } from '@/types/domain'
@@ -60,7 +60,7 @@ onMounted(() => dossiesStore.carregar())
           {{ dossiesStore.lista.length }} dossiê{{ dossiesStore.lista.length !== 1 ? 's' : '' }}
         </CoreText>
 
-        <PdListRow
+        <CoreListRow
           v-for="dossie in dossiesStore.lista"
           :key="dossie.key"
           clickable
@@ -82,7 +82,7 @@ onMounted(() => dossiesStore.carregar())
           <template #end>
             <CoreIcon name="ChevronRight" :size="14" class="text-ink-4" />
           </template>
-        </PdListRow>
+        </CoreListRow>
       </CoreStack>
     </CoreSection>
   </CoreContainer>

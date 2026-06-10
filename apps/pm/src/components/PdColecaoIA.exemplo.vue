@@ -5,8 +5,7 @@
  * Copie o miolo para dentro da DossieDetalhe (ou de qualquer página de agregado).
  */
 import { ref } from 'vue'
-import { CoreStack, CoreCluster, CoreText, CoreBadge, CoreButton } from '@andregutierrez/core-ui'
-import PdListRow from '@/components/PdListRow.vue'
+import { CoreListRow, CoreStack, CoreCluster, CoreText, CoreBadge, CoreButton } from '@andregutierrez/core-ui'
 import PdColecaoIA, { type ColecaoProposta, type ColecaoField, type ColecaoMsg } from './PdColecaoIA.vue'
 
 interface Stakeholder { key: string; nome: string; envolvimento: string; tone: 'danger' | 'info' | 'neutral'; via: 'human' | 'ai'; detalhe?: string }
@@ -31,16 +30,13 @@ const TONE: Record<string, 'danger' | 'info' | 'neutral'> = { 'Sente a dor': 'da
 
 // → aqui você dispara o comando de domínio (AddStakeholderFromProposal) e remove a proposta
 function aceitar(p: ColecaoProposta) {
-  const badge = p.badge ?? 'Opera'
-  confirmados.value.push({ key: p.id, nome: p.title, envolvimento: badge, tone: TONE[badge] ?? 'neutral', via: 'ai' })
+  confirmados.value.push({ key: p.id, nome: p.title, envolvimento: p.badge ?? 'Opera', tone: TONE[p.badge ?? 'Opera'] ?? 'neutral', via: 'ai' })
   pendentes.value = pendentes.value.filter(x => x.id !== p.id)
 }
 function descartar(p: ColecaoProposta) { pendentes.value = pendentes.value.filter(x => x.id !== p.id) }
 function aceitarTodas() { [...pendentes.value].forEach(aceitar) }
 function adicionarManual(rec: Record<string, string>) {
-  const nome = rec['nome'] ?? ''
-  const envolvimento = rec['envolvimento'] ?? ''
-  confirmados.value.push({ key: crypto.randomUUID(), nome, envolvimento, tone: TONE[envolvimento] ?? 'neutral', via: 'human' })
+  confirmados.value.push({ key: crypto.randomUUID(), nome: rec.nome, envolvimento: rec.envolvimento, tone: TONE[rec.envolvimento] ?? 'neutral', via: 'human' })
 }
 // → aqui você chama o agente; quando ele responder, faça msgs.push + pendentes.push(proposta)
 function perguntarIA(texto: string) {
@@ -62,7 +58,7 @@ function perguntarIA(texto: string) {
     @accept="aceitar" @dismiss="descartar" @accept-all="aceitarTodas" @add="adicionarManual" @ask="perguntarIA"
   >
     <CoreStack gap="none">
-      <PdListRow v-for="s in confirmados" :key="s.key" flat>
+      <CoreListRow v-for="s in confirmados" :key="s.key" flat>
         <CoreStack gap="xs">
           <CoreCluster gap="xs">
             <CoreText variant="body" weight="medium" as="span">{{ s.nome }}</CoreText>
@@ -74,7 +70,7 @@ function perguntarIA(texto: string) {
         <template #actions>
           <CoreButton variant="ghost" size="sm" icon-only="Trash2" aria-label="Remover" @click="confirmados = confirmados.filter(x => x.key !== s.key)" />
         </template>
-      </PdListRow>
+      </CoreListRow>
     </CoreStack>
   </PdColecaoIA>
 </template>

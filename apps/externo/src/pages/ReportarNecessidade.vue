@@ -10,6 +10,7 @@ import {
   CoreStack,
   CoreCluster,
   CoreCard,
+  CorePanel,
   CoreText,
   CoreBadge,
   CoreButton,
@@ -19,7 +20,6 @@ import {
   CoreCallout,
   CoreScrollArea,
 } from '@andregutierrez/core-ui'
-import PdPanel from '@/components/PdPanel.vue'
 import PdSignalPreview from '@/components/PdSignalPreview.vue'
 import { useChatColetaStore } from '@/stores/chatColeta'
 

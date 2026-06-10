@@ -18,11 +18,10 @@
  */
 import { ref, reactive, computed, watch } from 'vue'
 import {
-  CoreButton, CoreDrawer, CoreSegmented, CoreField, CoreInput, CoreSelect,
+  CorePanel, CoreButton, CoreDrawer, CoreSegmented, CoreField, CoreInput, CoreSelect,
   CoreTextarea, CoreText, CoreBadge, CoreCard, CoreEmpty, CoreIcon, CoreChatComposer,
   CoreStack, CoreCluster,
 } from '@andregutierrez/core-ui'
-import PdPanel from '@/components/PdPanel.vue'
 
 export type ColecaoTone = 'neutral' | 'brand' | 'ai' | 'success' | 'warning' | 'danger' | 'info'
 export interface ColecaoField { key: string; label: string; type?: 'text' | 'textarea' | 'select'; options?: { value: string; label: string }[]; placeholder?: string; required?: boolean }
@@ -33,6 +32,7 @@ const props = withDefaults(defineProps<{
   title: string
   icon?: string
   code?: string
+  panelId?: string
   count?: number
   suggestions: ColecaoProposta[]
   fields: ColecaoField[]
@@ -72,7 +72,7 @@ function editProp(p: ColecaoProposta) { emit('edit', p); tab.value = 'form' }
 </script>
 
 <template>
-  <PdPanel :icon="icon" :title="title" :count="count" :code="code" padding="none">
+  <CorePanel :id="panelId" :icon="icon" :title="title" :count="count" :code="code" padding="none">
     <template #actions>
       <CoreButton variant="ai-subtle" size="sm" icon-left="Sparkles" @click="openTab('chat')">Pedir à IA</CoreButton>
       <CoreButton size="sm" icon-left="Plus" @click="openTab('form')">Adicionar</CoreButton>
@@ -87,7 +87,7 @@ function editProp(p: ColecaoProposta) { emit('edit', p); tab.value = 'form' }
       <span><strong>{{ suggestions.length }}</strong> {{ suggestions.length === 1 ? 'sugestão da IA pendente' : 'sugestões da IA pendentes' }}</span>
       <span class="pd-strip__arrow">Revisar →</span>
     </button>
-  </PdPanel>
+  </CorePanel>
 
   <CoreDrawer v-model="open" side="right" size="md">
     <template #header>
