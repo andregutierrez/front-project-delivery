@@ -10,6 +10,7 @@ const ROOT = process.cwd()
 const SCOPES = [
   'apps/externo/src/pages',
   'apps/externo/src/components',
+  'apps/product-delivery/src/pages',
 ]
 
 const FORBIDDEN_TAGS = [
